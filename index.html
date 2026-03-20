@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>找呀 - 社交约伴</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #FF6B9D;
+      --secondary: #C44569;
+      --accent: #FFD93D;
+      --bg: #FFF5F8;
+      --card-bg: #FFFFFF;
+      --text: #2D3436;
+      --text-light: #636E72;
+      --gradient-1: linear-gradient(135deg, #FF6B9D 0%, #FF8E53 100%);
+      --gradient-2: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-3: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    
+    .header {
+      background: var(--gradient-1);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.3);
+    }
+    
+    .header h1 {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 20px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-light);
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    .nav-item.active { color: var(--primary); }
+    .nav-item .emoji { font-size: 24px; }
+    
+    .page {
+      display: none;
+      padding: 20px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    
+    .page.active { display: block; }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    
+    .quiz-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    
+    .quiz-progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E0E0E0;
+      transition: all 0.3s;
+    }
+    
+    .quiz-progress-dot.active {
+      background: var(--primary);
+      transform: scale(1.2);
+    }
+    
+    .quiz-progress-dot.answered { background: var(--accent); }
+    
+    .quiz-question-text {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+    
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .quiz-option {
+      background: white;
+      border: 2px solid #F0F0F0;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    
+    .quiz-option:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    
+    .quiz-option.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(255,107,157,0.1) 0%, rgba(255,142,83,0.1) 100%);
+    }
+    
+    .quiz-option .emoji {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .quiz-option .label {
+      color: var(--text-light);
+      font-size: 12px;
+    }
+    
+    .result-card {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .result-type {
+      font-size: 64px;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    
+    .result-name {
+      font-size: 24px;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+    
+    .result-desc {
+      color: var(--text-light);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    
+    .result-traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    
+    .trait-tag {
+      background: linear-gradient(135deg, rgba(255,107,157,0.15) 0%, rgba(255,142,83,0.15) 100%);
+      color: var(--secondary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      margin-bottom: 8px;
+    }
+    
+    .filter-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: none;
+      background: white;
+      color: var(--text-light);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    
+    .filter-chip.active { background: var(--gradient-1); color: white; }
+    
+    .activity-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .activity-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    
+    .activity-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .activity-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .activity-icon.coffee { background: linear-gradient(135deg, #D4A574 0%, #C1956B 100%); }
+    .activity-icon.hiking { background: linear-gradient(135deg, #7CB342 0%, #558B2F 100%); }
+    .activity-icon.gaming { background: linear-gradient(135deg, #7C4DFF 0%, #651FFF 100%); }
+    .activity-icon.reading { background: linear-gradient(135deg, #FFB74D 0%, #FF9800 100%); }
+    .activity-icon.food { background: linear-gradient(135deg, #EF5350 0%, #E53935 100%); }
+    
+    .activity-info h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .activity-meta {
+      display: flex;
+      gap: 12px;
+      color: var(--text-light);
+      font-size: 12px;
+    }
+    
+    .activity-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .activity-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid #F5F5F5;
+    }
+    
+    .attendees {
+      display: flex;
+      align-items: center;
+    }
+    
+    .attendee-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid white;
+      margin-left: -8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: var(--gradient-2);
+      color: white;
+      font-weight: 600;
+    }
+    
+    .attendee-avatar:first-child { margin-left: 0; }
+    
+    .match-badge {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    
+    .modal-overlay.active { display: flex; }
+    
+    .modal {
+      background: white;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: #E0E0E0;
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    
+    .modal-header { text-align: center; margin-bottom: 24px; }
+    
+    .modal-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 16px;
+    }
+    
+    .modal h2 { font-size: 22px; margin-bottom: 8px; }
+    .modal .subtitle { color: var(--text-light); font-size: 14px; }
+    
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #F5F5F5;
+    }
+    
+    .detail-row .icon { font-size: 20px; }
+    .detail-row .label { color: var(--text-light); font-size: 13px; }
+    .detail-row .value { font-weight: 500; }
+    
+    .attendees-section { margin-top: 20px; }
+    .attendees-section h4 { margin-bottom: 12px; font-size: 14px; color: var(--text-light); }
+    
+    .attendee-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    
+    .attendee-item .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gradient-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+    
+    .attendee-item .name { font-weight: 500; }
+    
+    .attendee-item .type {
+      background: linear-gradient(135deg, rgba(255,107,157,0.15) 0%, rgba(255,142,83,0.15) 100%);
+      color: var(--secondary);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    .join-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--gradient-1);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: all 0.2s;
+    }
+    
+    .join-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 107, 157, 0.4);
+    }
+    
+    .join-btn.joined { background: #E0E0E0; color: var(--text-light); }
+    
+    .profile-header { text-align: center; padding: 20px 0; }
+    
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--gradient-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 30px rgba(255, 107, 157, 0.3);
+    }
+    
+    .profile-type {
+      font-size: 36px;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .profile-name { color: var(--text-light); margin-top: 4px; }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .interest-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    
+    .interest-tag {
+      background: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+    
+    .empty-state .emoji { font-size: 64px; margin-bottom: 16px; }
+    .empty-state p { margin-bottom: 20px; }
+    .empty-state .link { color: var(--primary); font-weight: 500; cursor: pointer; }
+    
+    .welcome-card {
+      background: var(--gradient-1);
+      border-radius: 24px;
+      padding: 32px 24px;
+      color: white;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    
+    .welcome-card h2 { font-size: 24px; margin-bottom: 8px; }
+    .welcome-card p { opacity: 0.9; font-size: 14px; }
+    .welcome-card .emoji { font-size: 48px; margin-bottom: 12px; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in { animation: fadeIn 0.3s ease; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>🌸 找呀</h1>
+  </header>
+
+  <div id="quiz-page" class="page active">
+    <div id="quiz-container">
+      <div id="quiz-start">
+        <div class="welcome-card">
+          <div class="emoji">🎯</div>
+          <h2>发现你的性格类型</h2>
+          <p>完成8道题目，找到与你志同道合的活动伙伴</p>
+        </div>
+        <button class="join-btn" onclick="startQuiz()">开始测试 ✨</button>
+      </div>
+      
+      <div id="quiz-questions" style="display:none;">
+        <div class="quiz-progress" id="quiz-progress"></div>
+        <div id="question-container"></div>
+      </div>
+      
+      <div id="quiz-result" style="display:none;">
+        <div class="card result-card">
+          <div class="result-type" id="result-type"></div>
+          <div class="result-name" id="result-name"></div>
+          <div class="result-desc" id="result-desc"></div>
+          <div class="result-traits" id="result-traits"></div>
+          <button class="join-btn" onclick="goToActivities()">浏览活动 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="activities-page" class="page">
+    <div class="filter-bar">
+      <button class="filter-chip active" data-filter="all">全部</button>
+      <button class="filter-chip" data-filter="coffee">☕ 咖啡社交</button>
+      <button class="filter-chip" data-filter="hiking">🏔️ 户外徒步</button>
+      <button class="filter-chip" data-filter="gaming">🎮 游戏开黑</button>
+      <button class="filter-chip" data-filter="reading">📚 读书会</button>
+      <button class="filter-chip" data-filter="food">🍜 美食探索</button>
+    </div>
+    <div id="activity-list"></div>
+  </div>
+
+  <div id="my-activities-page" class="page">
+    <h2 class="section-title">📋 我的活动</h2>
+    <div id="my-activity-list"></div>
+  </div>
+
+  <div id="profile-page" class="page">
+    <div class="card">
+      <div class="profile-header">
+        <div class="profile-avatar">😎</div>
+        <div class="profile-type" id="profile-type">未测试</div>
+        <div class="profile-name" id="profile-name">完成性格测试解锁</div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="section-title">🏷️ 兴趣标签</div>
+      <div class="interest-tags" id="interest-tags">
+        <span class="interest-tag" style="color: var(--text-light);">完成测试后显示</span>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="section-title">📊 测试记录</div>
+      <div id="quiz-history" style="color: var(--text-light); font-size: 13px;">
+        还没有完成任何测试
+      </div>
+    </div>
+    
+    <button class="join-btn" style="background: #E0E0E0; color: var(--text);" onclick="resetQuiz()">重新测试 🔄</button>
+  </div>
+
+  <div class="modal-overlay" id="detail-modal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-icon" id="modal-icon"></div>
+        <h2 id="modal-title"></h2>
+        <div class="subtitle" id="modal-subtitle"></div>
+      </div>
+      
+      <div class="detail-row">
+        <span class="icon">📅</span>
+        <div>
+          <div class="label">活动时间</div>
+          <div class="value" id="modal-date"></div>
+        </div>
+      </div>
+      
+      <div class="detail-row">
+        <span class="icon">📍</span>
+        <div>
+          <div class="label">活动地点</div>
+          <div class="value" id="modal-location"></div>
+        </div>
+      </div>
+      
+      <div class="detail-row">
+        <span class="icon">👥</span>
+        <div>
+          <div class="label">已报名</div>
+          <div class="value" id="modal-attendees-count"></div>
+        </div>
+      </div>
+      
+      <div class="attendees-section">
+        <h4>参与者</h4>
+        <div id="modal-attendees-list"></div>
+      </div>
+      
+      <button class="join-btn" id="modal-join-btn" onclick="toggleJoin()">加入活动</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-item active" onclick="showPage('quiz')">
+      <span class="emoji">🎯</span>
+      <span>测试</span>
+    </button>
+    <button class="nav-item" onclick="showPage('activities')">
+      <span class="emoji">🔥</span>
+      <span>活动</span>
+    </button>
+    <button class="nav-item" onclick="showPage('my-activities')">
+      <span class="emoji">📋</span>
+      <span>我的</span>
+    </button>
+    <button class="nav-item" onclick="showPage('profile')">
+      <span class="emoji">👤</span>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <script>
+    const quizQuestions = [
+      {
+        question: "周末，你更想做什么？",
+        options: [
+          { emoji: "☕", label: "去咖啡店认识新朋友", value: "E" },
+          { emoji: "🏠", label: "在家看书或看电影", value: "I" }
+        ]
+      },
+      {
+        question: "和朋友聊天时，你更在意？",
+        options: [
+          { emoji: "💡", label: "有趣的想法和话题", value: "N" },
+          { emoji: "📋", label: "实际的事实和信息", value: "S" }
+        ]
+      },
+      {
+        question: "做决定时，你更看重？",
+        options: [
+          { emoji: "❤️", label: "感觉和价值观", value: "F" },
+          { emoji: "⚖️", label: "逻辑和公平", value: "T" }
+        ]
+      },
+      {
+        question: "计划旅行，你更喜欢？",
+        options: [
+          { emoji: "📝", label: "提前做好详细攻略", value: "J" },
+          { emoji: "🎭", label: "随性而为看心情", value: "P" }
+        ]
+      },
+      {
+        question: "社交场合中，你通常是？",
+        options: [
+          { emoji: "🎤", label: "聊天的主导者", value: "E" },
+          { emoji: "👂", label: "安静的倾听者", value: "I" }
+        ]
+      },
+      {
+        question: "看待问题时，你倾向于？",
+        options: [
+          { emoji: "🔮", label: "关注可能性", value: "N" },
+          { emoji: "📦", label: "专注具体细节", value: "S" }
+        ]
+      },
+      {
+        question: "工作中，你更喜欢？",
+        options: [
+          { emoji: "🤝", label: "团队合作", value: "E" },
+          { emoji: "💻", label: "独立完成", value: "I" }
+        ]
+      },
+      {
+        question: "面对规则，你更偏向？",
+        options: [
+          { emoji: "📋", label: "遵守既定流程", value: "J" },
+          { emoji: "💫", label: "灵活应变", value: "P" }
+        ]
+      }
+    ];
+
+    const typeInfo = {
+      "INTJ": { name: "建筑师", desc: "独立思考者，喜欢有深度的对话和知识探索", traits: ["理性", "独立", "战略思维"] },
+      "INTP": { name: "逻辑学家", desc: "好奇心强，喜欢理论分析和发明创造", traits: ["好奇", "分析", "创新"] },
+      "ENTJ": { name: "指挥官", desc: "天生的领导者，敢于冒险，追求成功", traits: ["果断", "自信", "领导力"] },
+      "ENTP": { name: "辩论家", desc: "思维活跃，喜欢智识挑战和新想法", traits: ["机智", "创意", "好奇心"] },
+      "INFJ": { name: "提倡者", desc: "理想主义者，敏感细腻，富有同理心", traits: ["理想主义", "洞察力", "同理心"] },
+      "INFP": { name: "调停者", desc: "浪漫主义者，追求意义和价值", traits: ["创意", "同理心", "忠诚"] },
+      "ENFJ": { name: "主人公", desc: "魅力四射的领导者，激励他人成长", traits: ["魅力", "感染力", "领导力"] },
+      "ENFP": { name: "竞选者", desc: "热情开朗的探险家，充满可能性", traits: ["热情", "创意", "自由"] },
+      "ISTJ": { name: "物流师", desc: "务实可靠，注重责任和承诺", traits: ["可靠", "务实", "责任感"] },
+      "ISFJ": { name: "守卫者", desc: "温柔体贴，默默守护身边的人", traits: ["温暖", "忠诚", "细心"] },
+      "ESTJ": { name: "总经理", desc: "高效的执行者，重视秩序和效率", traits: ["高效", "务实", "组织力"] },
+      "ESFJ": { name: "供给者", desc: "热情好客，善于照顾他人感受", traits: ["热情", "社交", "责任感"] },
+      "ISTP": { name: "鉴赏家", desc: "冷静务实的观察者，动手能力强", traits: ["冷静", "好奇", "实践"] },
+      "ISFP": { name: "探险家", desc: "自由奔放的艺术家，追求独特体验", traits: ["灵活", "美感", "好奇"] },
+      "ESTP": { name: "企业家", desc: "活在当下，行动力超强的冒险家", traits: ["活力", "现实", "适应力"] },
+      "ESFP": { name: "表演者", desc: "全场的焦点，热爱分享和体验", traits: ["活泼", "热情", "社交"] }
+    };
+
+    const activities = [
+      {
+        id: 1,
+        type: "coffee",
+        icon: "☕",
+        iconClass: "coffee",
+        name: "周末咖啡社交",
+        location: "三里屯·猫主题咖啡馆",
+        date: "3月23日 周六 14:00",
+        attendees: [
+          { name: "小林", type: "ENFP" },
+          { name: "小王", type: "INTJ" },
+          { name: "小红", type: "ESFJ" },
+          { name: "小张", type: "INFP" }
+        ]
+      },
+      {
+        id: 2,
+        type: "hiking",
+        icon: "🏔️",
+        iconClass: "hiking",
+        name: "香山徒步挑战",
+        location: "香山公园北门集合",
+        date: "3月29日 周六 08:00",
+        attendees: [
+          { name: "阿杰", type: "ESTP" },
+          { name: "小美", type: "ENFJ" },
+          { name: "大力", type: "ISTJ" }
+        ]
+      },
+      {
+        id: 3,
+        type: "gaming",
+        icon: "🎮",
+        iconClass: "gaming",
+        name: "Switch游戏开黑",
+        location: "朝阳区·游研社",
+        date: "3月22日 周五 19:00",
+        attendees: [
+          { name: "老王", type: "INTP" },
+          { name: "小李", type: "ENTP" },
+          { name: "阿华", type: "ISFP" },
+          { name: "KK", type: "ESFP" },
+          { name: "Tom", type: "ESTJ" }
+        ]
+      },
+      {
+        id: 4,
+        type: "reading",
+        icon: "📚",
+        iconClass: "reading",
+        name: "心理学读书会",
+        location: "海淀区·豆瓣书店",
+        date: "3月30日 周日 15:00",
+        attendees: [
+          { name: "小雨", type: "INFJ" },
+          { name: "文文", type: "INFP" },
+          { name: "书虫", type: "INTJ" }
+        ]
+      },
+      {
+        id: 5,
+        type: "food",
+        icon: "🍜",
+        iconClass: "food",
+        name: "韩国料理探店",
+        location: "望京·韩国美食街",
+        date: "3月28日 周五 18:30",
+        attendees: [
+          { name: "吃货小刘", type: "ESFP" },
+          { name: "美食家", type: "ENTJ" },
+          { name: "小雪", type: "ISFJ" }
+        ]
+      },
+      {
+        id: 6,
+        type: "coffee",
+        icon: "☕",
+        iconClass: "coffee",
+        name: "创业话题咖啡聊",
+        location: "中关村·车库咖啡",
+        date: "3月25日 周二 14:00",
+        attendees: [
+          { name: "创业者A", type: "ENTJ" },
+          { name: "产品经理", type: "INTJ" },
+          { name: "设计师小M", type: "ENFP" }
+        ]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let answers = {};
+    let currentFilter = "all";
+    let currentActivity = null;
+    let userProfile = JSON.parse(localStorage.getItem('socialFinderProfile') || 'null');
+    let joinedActivities = JSON.parse(localStorage.getItem('socialFinderJoined') || '[]');
+
+    function init() {
+      if (userProfile && userProfile.type) {
+        showQuizResult(userProfile.type);
+      }
+      renderActivities();
+      renderMyActivities();
+      renderProfile();
+      setupFilters();
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      answers = {};
+      document.getElementById('quiz-start').style.display = 'none';
+      document.getElementById('quiz-questions').style.display = 'block';
+      document.getElementById('quiz-result').style.display = 'none';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizQuestions[currentQuestion];
+      const progress = document.getElementById('quiz-progress');
+      progress.innerHTML = quizQuestions.map((_, i) => 
+        `<div class="quiz-progress-dot ${i < currentQuestion ? 'answered' : ''} ${i === currentQuestion ? 'active' : ''}"></div>`
+      ).join('');
+
+      const container = document.getElementById('question-container');
+      container.innerHTML = `
+        <div class="quiz-question active">
+          <div class="quiz-question-text">${q.question}</div>
+          <div class="quiz-options">
+            ${q.options.map((opt, i) => `
+              <button class="quiz-option ${answers[currentQuestion] === opt.value ? 'selected' : ''}" onclick="selectAnswer(${i})">
+                <span class="emoji">${opt.emoji}</span>
+                <span class="label">${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAnswer(index) {
+      const q = quizQuestions[currentQuestion];
+      answers[currentQuestion] = q.options[index].value;
+      
+      document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+        btn.classList.toggle('selected', i === index);
+      });
+
+      setTimeout(() => {
+        if (currentQuestion < quizQuestions.length - 1) {
+          currentQuestion++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }, 300);
+    }
+
+    function showResult() {
+      const types = ['IE', 'NS', 'TF', 'JP'];
+      let resultType = '';
+      types.forEach((pair, i) => {
+        resultType += answers[i] === pair[0] ? pair[0] : pair[1];
+      });
+
+      const info = typeInfo[resultType] || { name: "独特人格", desc: "你是独一无二的存在", traits: ["独特", "真实"] };
+      
+      userProfile = { type: resultType, name: info.name, traits: info.traits };
+      localStorage.setItem('socialFinderProfile', JSON.stringify(userProfile));
+
+      document.getElementById('quiz-questions').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'block';
+      
+      showQuizResult(resultType, info);
+      renderProfile();
+    }
+
+    function showQuizResult(type, info) {
+      if (!info) {
+        info = typeInfo[type] || { name: "独特人格", desc: "你是独一无二的存在", traits: ["独特", "真实"] };
+      }
+      
+      document.getElementById('result-type').textContent = type;
+      document.getElementById('result-name').textContent = info.name;
+      document.getElementById('result-desc').textContent = info.desc;
+      document.getElementById('result-traits').innerHTML = info.traits.map(t => 
+        `<span class="trait-tag">${t}</span>`
+      ).join('');
+    }
+
+    function goToActivities() {
+      showPage('activities');
+    }
+
+    function setupFilters() {
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          currentFilter = chip.dataset.filter;
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          renderActivities();
+        });
+      });
+    }
+
+    function calcMatch(activity) {
+      if (!userProfile || !userProfile.type) return Math.floor(Math.random() * 30 + 60);
+      const userLetters = userProfile.type.split('');
+      let matches = 0;
+      activity.attendees.forEach(a => {
+        const letters = a.type.split('');
+        letters.forEach((l, i) => {
+          if (userLetters[i] === l) matches++;
+        });
+      });
+      const base = Math.floor((matches / (activity.attendees.length * 4)) * 100);
+      return Math.min(95, Math.max(60, base + 20));
+    }
+
+    function renderActivities() {
+      const list = document.getElementById('activity-list');
+      const filtered = currentFilter === 'all' 
+        ? activities 
+        : activities.filter(a => a.type === currentFilter);
+      
+      list.innerHTML = filtered.map(a => {
+        const match = calcMatch(a);
+        const attendeesHtml = a.attendees.slice(0, 4).map(att => 
+          `<div class="attendee-avatar">${att.type[0]}</div>`
+        ).join('');
+        return `
+          <div class="activity-card fade-in" onclick="openActivity(${a.id})">
+            <div class="activity-header">
+              <div class="activity-icon ${a.iconClass}">${a.icon}</div>
+              <div class="activity-info">
+                <h3>${a.name}</h3>
+                <div class="activity-meta">
+                  <span>📅 ${a.date.split(' ')[0]}</span>
+                  <span>📍 ${a.location.split('·')[0]}</span>
+                </div>
+              </div>
+            </div>
+            <div class="activity-footer">
+              <div class="attendees">${attendeesHtml}${a.attendees.length > 4 ? `<div class="attendee-avatar" style="background:var(--primary)">+${a.attendees.length - 4}</div>` : ''}</div>
+              <div class="match-badge">${match}% 匹配</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openActivity(id) {
+      currentActivity = activities.find(a => a.id === id);
+      if (!currentActivity) return;
+      
+      const isJoined = joinedActivities.includes(id);
+      const match = calcMatch(currentActivity);
+      
+      document.getElementById('modal-icon').textContent = currentActivity.icon;
+      document.getElementById('modal-icon').className = `modal-icon activity-icon ${currentActivity.iconClass}`;
+      document.getElementById('modal-title').textContent = currentActivity.name;
+      document.getElementById('modal-subtitle').textContent = `与你有 ${match}% 的性格匹配度`;
+      document.getElementById('modal-date').textContent = currentActivity.date;
+      document.getElementById('modal-location').textContent = currentActivity.location;
+      document.getElementById('modal-attendees-count').textContent = `${currentActivity.attendees.length} 人`;
+      
+      document.getElementById('modal-attendees-list').innerHTML = currentActivity.attendees.map(att => `
+        <div class="attendee-item">
+          <div class="avatar">${att.type[0]}</div>
+          <div style="flex:1">
+            <div class="name">${att.name}</div>
+          </div>
+          <div class="type">${att.type}</div>
+        </div>
+      `).join('');
+      
+      const btn = document.getElementById('modal-join-btn');
+      btn.textContent = isJoined ? '已加入 ✓' : '加入活动';
+      btn.className = `join-btn ${isJoined ? 'joined' : ''}`;
+      
+      document.getElementById('detail-modal').classList.add('active');
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('detail-modal')) {
+        document.getElementById('detail-modal').classList.remove('active');
+      }
+    }
+
+    function toggleJoin() {
+      if (!currentActivity) return;
+      const idx = joinedActivities.indexOf(currentActivity.id);
+      if (idx > -1) {
+        joinedActivities.splice(idx, 1);
+      } else {
+        joinedActivities.push(currentActivity.id);
+      }
+      localStorage.setItem('socialFinderJoined', JSON.stringify(joinedActivities));
+      
+      const btn = document.getElementById('modal-join-btn');
+      const isJoined = joinedActivities.includes(currentActivity.id);
+      btn.textContent = isJoined ? '已加入 ✓' : '加入活动';
+      btn.className = `join-btn ${isJoined ? 'joined' : ''}`;
+      
+      renderMyActivities();
+    }
+
+    function renderMyActivities() {
+      const list = document.getElementById('my-activity-list');
+      if (joinedActivities.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">📭</div>
+            <p>还没有参加任何活动</p>
+            <span class="link" onclick="showPage('activities')">去发现活动 →</span>
+          </div>
+        `;
+        return;
+      }
+      
+      const myActs = activities.filter(a => joinedActivities.includes(a.id));
+      list.innerHTML = myActs.map(a => `
+        <div class="activity-card fade-in" onclick="openActivity(${a.id})">
+          <div class="activity-header">
+            <div class="activity-icon ${a.iconClass}">${a.icon}</div>
+            <div class="activity-info">
+              <h3>${a.name}</h3>
+              <div class="activity-meta">
+                <span>📅 ${a.date}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderProfile() {
+      if (userProfile && userProfile.type) {
+        document.getElementById('profile-type').textContent = userProfile.type;
+        document.getElementById('profile-name').textContent = typeInfo[userProfile.type]?.name || '神秘人格';
+        document.getElementById('interest-tags').innerHTML = userProfile.traits.map(t => 
+          `<span class="interest-tag">${t}</span>`
+        ).join('');
+        document.getElementById('quiz-history').innerHTML = `测试时间: ${new Date().toLocaleDateString('zh-CN')}`;
+      }
+    }
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`${name}-page`).classList.add('active');
+      document.querySelector(`.nav-item[onclick="showPage('${name}')"]`)?.classList.add('active');
+    }
+
+    function resetQuiz() {
+      if (!confirm('确定要重新测试吗？')) return;
+      userProfile = null;
+      joinedActivities = [];
+      localStorage.removeItem('socialFinderProfile');
+      localStorage.removeItem('socialFinderJoined');
+      document.getElementById('quiz-start').style.display = 'block';
+      document.getElementById('quiz-questions').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('profile-type').textContent = '未测试';
+      document.getElementById('profile-name').textContent = '完成性格测试解锁';
+      document.getElementById('interest-tags').innerHTML = '<span class="interest-tag" style="color: var(--text-light);">完成测试后显示</span>';
+      document.getElementById('quiz-history').innerHTML = '还没有完成任何测试';
+      renderMyActivities();
+    }
+
+    init();
+  </script>
+</body>
+</html>
